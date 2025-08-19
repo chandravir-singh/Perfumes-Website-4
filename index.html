@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeScents | Premium Perfumes & Fragrances</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #5b21b6;
+            --secondary: #9333ea;
+            --dark: #1e1b4b;
+            --light: #f5f3ff;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(30, 27, 75, 0.7), rgba(30, 27, 75, 0.7)), 
+                        url('https://placehold.co/1920x1080') center/cover;
+            min-height: 80vh;
+        }
+        
+        .perfume-card {
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .perfume-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .perfume-card .perfume-image {
+            transition: transform 0.5s ease;
+        }
+        
+        .perfume-card:hover .perfume-image {
+            transform: scale(1.05);
+        }
+        
+        .category-filter button.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .cart-item {
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item:hover {
+            background-color: #f5f3ff;
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            bottom: -5px;
+            left: 0;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        .testimonial-item {
+            transition: all 0.3s ease;
+        }
+        
+        .testimonial-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-content {
+                padding: 2rem 1rem;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Cart sidebar animation */
+        #cart-sidebar.open {
+            transform: translateX(0);
+        }
+        #user-sidebar.open {
+            transform: translateX(0);
+        }
+
+        /* Backdrop for the sidebars */
+        #backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #backdrop.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-gray-50">
+    <!-- Backdrop for sidebars -->
+    <div id="backdrop" class="fixed inset-0 bg-black/50 z-40 hidden"></div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <a href="#" class="text-2xl font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-spray-can-sparkles text-violet-700 mr-2"></i>
+                    <span class="text-violet-700">Luxe</span>Scents
+                </a>
+                
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#" class="nav-link text-gray-700 hover:text-violet-700">Home</a>
+                    <a href="#shop" class="nav-link text-gray-700 hover:text-violet-700">Shop</a>
+                    <a href="#collections" class="nav-link text-gray-700 hover:text-violet-700">Collections</a>
+                    <a href="#about" class="nav-link text-gray-700 hover:text-violet-700">About</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-violet-700">Contact</a>
+                    <button id="cart-button" class="relative text-gray-700 hover:text-violet-700 ml-4">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-3 -right-3 bg-violet-700 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                    </button>
+                    <button id="user-button" class="text-gray-700 hover:text-violet-700 ml-4">
+                        <i class="fas fa-user text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4">
+                <a href="#" class="block py-2 text-gray-700 hover:text-violet-700">Home</a>
+                <a href="#shop" class="block py-2 text-gray-700 hover:text-violet-700">Shop</a>
+                <a href="#collections" class="block py-2 text-gray-700 hover:text-violet-700">Collections</a>
+                <a href="#about" class="block py-2 text-gray-700 hover:text-violet-700">About</a>
+                <a href="#contact" class="block py-2 text-gray-700 hover:text-violet-700">Contact</a>
+                <div class="flex items-center py-2">
+                    <button id="mobile-cart-button" class="relative text-gray-700 hover:text-violet-700 mr-4">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="mobile-cart-count" class="absolute -top-3 -right-3 bg-violet-700 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                    </button>
+                    <button id="mobile-user-button" class="text-gray-700 hover:text-violet-700">
+                        <i class="fas fa-user"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed top-0 right-0 w-full md:w-96 h-full bg-white shadow-lg z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Your Cart</h3>
+                <button id="close-cart" class="text-gray-500 hover:text-violet-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="divide-y">
+                <!-- Cart items will be added here dynamically -->
+                <div class="text-center py-8" id="empty-cart-message">
+                    <i class="fas fa-shopping-cart text-4xl text-gray-300 mb-2"></i>
+                    <p class="text-gray-500">Your cart is empty</p>
+                </div>
+            </div>
+            
+            <div id="cart-summary" class="border-t border-gray-200 pt-4 mt-4 hidden">
+                <div class="flex justify-between mb-2">
+                    <span class="text-gray-600">Subtotal:</span>
+                    <span id="cart-subtotal" class="font-bold">$0.00</span>
+                </div>
+                <div class="flex justify-between mb-2">
+                    <span class="text-gray-600">Shipping:</span>
+                    <span class="font-bold">Free</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold my-4">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button id="checkout-button" class="w-full bg-violet-700 hover:bg-violet-800 text-white py-3 px-6 rounded-md font-medium transition duration-300">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Account Sidebar -->
+    <div id="user-sidebar" class="fixed top-0 right-0 w-full md:w-96 h-full bg-white shadow-lg z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">My Account</h3>
+                <button id="close-user" class="text-gray-500 hover:text-violet-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="text-center py-6">
+                <div class="w-24 h-24 bg-violet-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-user text-3xl text-violet-700"></i>
+                </div>
+                <h4 class="font-bold text-lg">Welcome back</h4>
+                <p class="text-gray-600 mb-6">Sign in to your account</p>
+                
+                <form id="login-form" class="space-y-4 mb-6">
+                    <div>
+                        <input type="email" placeholder="Email Address" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <input type="password" placeholder="Password" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <button type="submit" class="w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-6 rounded-md font-medium transition duration-300">
+                        Sign In
+                    </button>
+                </form>
+                
+                <div class="text-center">
+                    <p class="text-gray-600 mb-2">Don't have an account?</p>
+                    <button id="register-button" class="text-violet-700 font-medium hover:text-violet-900">
+                        Create Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hero Section -->
+    <section class="hero-section flex items-center justify-center text-white">
+        <div class="hero-content text-center px-6 max-w-4xl">
+            <h1 class="hero-title text-5xl font-bold mb-6 leading-tight">
+                Discover <span class="text-violet-300">Signature Scents</span> That Define You
+            </h1>
+            <p class="text-xl mb-8">
+                Explore our collection of premium perfumes and colognes crafted with exceptional ingredients 
+                to create unforgettable fragrances for every occasion.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#shop" class="bg-violet-700 hover:bg-violet-800 text-white px-8 py-3 rounded-lg font-medium transition duration-300 transform hover:scale-105">
+                    Shop Now
+                </a>
+                <a href="#collections" class="border-2 border-white hover:border-violet-300 hover:text-violet-300 text-white px-8 py-3 rounded-lg font-medium transition duration-300 transform hover:scale-105">
+                    View Collections
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Featured Categories -->
+    <section class="py-12 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Fragrance Families</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Discover the perfect scent from our diverse fragrance categories
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <!-- Category 1 -->
+                <a href="#floral" class="perfume-card bg-gray-50 rounded-lg overflow-hidden shadow-sm text-center px-4 py-8">
+                    <div class="w-20 h-20 bg-violet-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-spa text-2xl text-violet-700"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Floral</h3>
+                    <p class="text-gray-600 text-sm">Romantic & Feminine</p>
+                </a>
+                
+                <!-- Category 2 -->
+                <a href="#woody" class="perfume-card bg-gray-50 rounded-lg overflow-hidden shadow-sm text-center px-4 py-8">
+                    <div class="w-20 h-20 bg-violet-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-tree text-2xl text-violet-700"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Woody</h3>
+                    <p class="text-gray-600 text-sm">Earthy & Warm</p>
+                </a>
+                
+                <!-- Category 3 -->
+                <a href="#citrus" class="perfume-card bg-gray-50 rounded-lg overflow-hidden shadow-sm text-center px-4 py-8">
+                    <div class="w-20 h-20 bg-violet-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-lemon text-2xl text-violet-700"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Citrus</h3>
+                    <p class="text-gray-600 text-sm">Fresh & Zesty</p>
+                </a>
+                
+                <!-- Category 4 -->
+                <a href="#oriental" class="perfume-card bg-gray-50 rounded-lg overflow-hidden shadow-sm text-center px-4 py-8">
+                    <div class="w-20 h-20 bg-violet-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-feather-alt text-2xl text-violet-700"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Oriental</h3>
+                    <p class="text-gray-600 text-sm">Spicy & Exotic</p>
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Shop Section -->
+    <section id="shop" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-12">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2">Our Collection</h2>
+                    <p class="text-gray-600">Find your signature scent from our exclusive collection</p>
+                </div>
+                
+                <div class="mt-4 md:mt-0 category-filter flex space-x-2 overflow-x-auto py-2">
+                    <button class="filter-button active px-4 py-2 bg-violet-700 text-white rounded-full text-sm" data-category="all">All</button>
+                    <button class="filter-button px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm" data-category="men">For Men</button>
+                    <button class="filter-button px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm" data-category="women">For Women</button>
+                    <button class="filter-button px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm" data-category="unisex">Unisex</button>
+                    <button class="filter-button px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm" data-category="new">New Arrivals</button>
+                    <button class="filter-button px-4 py-2 bg-white hover:bg-gray-100 rounded-full text-sm" data-category="bestsellers">Bestsellers</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="perfume-grid">
+                <!-- Perfume 1 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="women bestsellers" data-price="89">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Elegant bottle of 'Midnight Rose' perfume with golden cap and pink liquid in a sophisticated setting" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent text-white p-4">
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded">Bestseller</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Midnight Rose</h3>
+                            <div class="text-violet-700 font-bold">$89.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Floral - Romantic - Evening</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(48)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Perfume 2 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="men bestsellers" data-price="75">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Sleek black bottle of 'Noir Woods' cologne with minimalist design, placed on wooden surface" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent text-white p-4">
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded">Bestseller</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Noir Woods</h3>
+                            <div class="text-violet-700 font-bold">$75.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Woody - Masculine - All Day</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(36)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Perfume 3 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="unisex new" data-price="95">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Modern glass bottle of 'Ocean Breeze' fragrance with blue liquid and silver cap on beach-inspired background" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent text-white p-4">
+                            <span class="bg-violet-700 text-white text-xs px-2 py-1 rounded">New</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Ocean Breeze</h3>
+                            <div class="text-violet-700 font-bold">$95.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Aquatic - Fresh - Daytime</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(24)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Perfume 4 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="women" data-price="120">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Luxurious crystal bottle of 'Vanilla Orchid' perfume with gold accents placed on marble surface" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Vanilla Orchid</h3>
+                            <div class="text-violet-700 font-bold">$120.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Sweet - Vanilla - Evening</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(19)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Perfume 5 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="men" data-price="85">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Classic rectangular bottle of 'Heritage' cologne with amber liquid and silver detailing" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Heritage</h3>
+                            <div class="text-violet-700 font-bold">$85.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Leather - Spicy - Formal</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(29)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Perfume 6 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="unisex" data-price="65">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Minimalist transparent bottle of 'Green Tea Zen' fragrance with light green liquid" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Green Tea Zen</h3>
+                            <div class="text-violet-700 font-bold">$65.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Fresh - Citrus - Daytime</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(15)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Perfume 7 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="women new" data-price="110">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Elegant bottle of 'Jasmine Dreams' perfume with intricate floral design and pink liquid" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent text-white p-4">
+                            <span class="bg-violet-700 text-white text-xs px-2 py-1 rounded">New</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Jasmine Dreams</h3>
+                            <div class="text-violet-700 font-bold">$110.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Floral - Romantic - Evening</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(7)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Perfume 8 -->
+                <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="men" data-price="78">
+                    <div class="relative">
+                        <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                            <img src="https://placehold.co/400x400" alt="Modern black bottle of 'Nightfall' cologne with metallic finish and geometric design" class="h-full object-contain">
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-bold">Nightfall</h3>
+                            <div class="text-violet-700 font-bold">$78.00</div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">Musky - Mysterious - Night</p>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-sm ml-2">(22)</span>
+                        </div>
+                        <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <button class="px-6 py-3 border border-violet-700 text-violet-700 hover:bg-violet-700 hover:text-white rounded-lg font-medium transition duration-300">
+                    View All Products
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Collections Section -->
+    <section id="collections" class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Signature Collections</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Discover our exclusive fragrance collections curated by master perfumers
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Collection 1 -->
+                <div class="relative rounded-lg overflow-hidden h-96">
+                    <img src="https://placehold.co/600x400" alt="Luxury fragrance collection in sophisticated dark bottles arranged on mirrored surface with soft lighting" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-70"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+                        <h3 class="text-2xl font-bold mb-2">Luxury Collection</h3>
+                        <p class="mb-4">Our most exquisite fragrances crafted with rare ingredients</p>
+                        <a href="#" class="inline-block border border-white hover:bg-white hover:text-violet-700 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Explore
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Collection 2 -->
+                <div class="relative rounded-lg overflow-hidden h-96">
+                    <img src="https://placehold.co/600x400" alt="Natural perfumes with botanical ingredients displayed on wooden surface surrounded by fresh flowers and herbs" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-70"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+                        <h3 class="text-2xl font-bold mb-2">Organic Botanicals</h3>
+                        <p class="mb-4">Sustainable fragrances made with natural and organic ingredients</p>
+                        <a href="#" class="inline-block border border-white hover:bg-white hover:text-violet-700 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Explore
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Collection 3 -->
+                <div class="relative rounded-lg overflow-hidden h-96">
+                    <img src="https://placehold.co/600x400" alt="Minimalist modern fragrance bottles in simple geometric designs with neutral colors" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-70"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+                        <h3 class="text-2xl font-bold mb-2">Modern Essentials</h3>
+                        <p class="mb-4">Contemporary scents for everyday sophistication</p>
+                        <a href="#" class="inline-block border border-white hover:bg-white hover:text-violet-700 text-white py-2 px-4 rounded-md text-sm transition duration-300">
+                            Explore
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-violet-50">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center">
+                <div class="lg:w-1/2 mb-12 lg:mb-0 lg:pr-12">
+                    <img src="https://placehold.co/600x400" alt="Professional perfumer mixing fragrance oils in a laboratory with various glass bottles and ingredients" class="rounded-lg shadow-xl">
+                </div>
+                <div class="lg:w-1/2">
+                    <h2 class="text-3xl font-bold mb-6">Our Perfume Craft</h2>
+                    <p class="text-gray-600 mb-6">
+                        LuxeScents was founded with a simple mission: to create exceptional fragrances that tell a story. 
+                        Each bottle represents hours of meticulous formulation by our master perfumers, blending the finest 
+                        ingredients from around the world.
+                    </p>
+                    <p class="text-gray-600 mb-6">
+                        We believe that a scent is more than just a fragrance—it's an experience, a memory, a personal signature. 
+                        That's why we pour passion and precision into every formulation.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0 text-violet-700 mr-4">
+                                <i class="fas fa-leaf text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Premium Ingredients</h4>
+                                <p class="text-gray-600">Sourced responsibly from around the globe</p>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <div class="flex-shrink-0 text-violet-700 mr-4">
+                                <i class="fas fa-flask text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Artisan Craftsmanship</h4>
+                                <p class="text-gray-600">Handcrafted by master perfumers</p>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <div class="flex-shrink-0 text-violet-700 mr-4">
+                                <i class="fas fa-heart text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">Cruelty Free</h4>
+                                <p class="text-gray-600">Never tested on animals</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">Fragrance Enthusiasts Love Us</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Here's what our customers say about their LuxeScents experience
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="testimonial-item bg-violet-50 p-8 rounded-lg">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/100x100" alt="Portrait of Sarah Miller, a satisfied customer in her 30s with dark hair and a bright smile" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-bold">Sarah Miller</h4>
+                            <p class="text-gray-500 text-sm">Longtime Customer</p>
+                        </div>
+                    </div>
+                    <div class="text-violet-500 mb-2">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-600">
+                        "The scent of 'Midnight Rose' is simply divine. It's subtle yet long-lasting, and I get compliments every time I wear it. LuxeScents has become my go-to for all my fragrance needs."
+                    </p>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="testimonial-item bg-violet-50 p-8 rounded-lg">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/100x100" alt="Portrait of Mark Johnson, a professional man in his 40s with a clean-cut look" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-bold">Mark Johnson</h4>
+                            <p class="text-gray-500 text-sm">Brand Consultant</p>
+                        </div>
+                    </div>
+                    <div class="text-violet-500 mb-2">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="text-gray-600">
+                        "As a professional, I needed a sophisticated scent that wasn't overpowering. 'Noir Woods' is exactly that—it's got a fresh, masculine aroma that lasts all day. Highly recommended!"
+                    </p>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="testimonial-item bg-violet-50 p-8 rounded-lg">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/100x100" alt="Portrait of Jessica Lee, a young woman with a trendy style and short hair" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-bold">Jessica Lee</h4>
+                            <p class="text-gray-500 text-sm">Student & Designer</p>
+                        </div>
+                    </div>
+                    <div class="text-violet-500 mb-2">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-600">
+                        "I'm obsessed with 'Ocean Breeze'! It's a light, refreshing scent that makes me feel like I'm on a tropical vacation. The packaging is also beautiful and looks great on my vanity."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Get in Touch</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Have a question or need a custom consultation? We'd love to hear from you.
+                </p>
+            </div>
+            
+            <div class="max-w-xl mx-auto">
+                <form id="contact-form" class="bg-gray-50 p-8 rounded-lg shadow-md space-y-4">
+                    <div>
+                        <input type="text" placeholder="Your Name" class="w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <input type="email" placeholder="Email Address" class="w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <textarea placeholder="Your Message" rows="5" class="w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-violet-700 hover:bg-violet-800 text-white py-3 px-6 rounded-md font-medium transition duration-300">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="font-bold text-lg text-white mb-4">LuxeScents</h3>
+                    <p class="text-sm">Crafting memorable fragrances for every individual. Our passion for perfume is matched only by our commitment to quality.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-white mb-4">Explore</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#shop" class="text-sm hover:text-white">Shop All</a></li>
+                        <li><a href="#collections" class="text-sm hover:text-white">Collections</a></li>
+                        <li><a href="#about" class="text-sm hover:text-white">Our Craft</a></li>
+                        <li><a href="#contact" class="text-sm hover:text-white">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-white mb-4">Support</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-sm hover:text-white">Shipping & Returns</a></li>
+                        <li><a href="#" class="text-sm hover:text-white">FAQ</a></li>
+                        <li><a href="#" class="text-sm hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#" class="text-sm hover:text-white">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-white mb-4">Connect</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-facebook-f text-xl"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white"><i class="fab fa-twitter text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center text-sm text-gray-500 border-t border-gray-700 pt-8 mt-8">
+                &copy; 2024 LuxeScents. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const products = [
+                { id: 1, name: 'Midnight Rose', price: 89.00, categories: ['women', 'bestsellers'], tags: 'Floral - Romantic - Evening', rating: 4.5, reviews: 48, image: 'https://placehold.co/400x400' },
+                { id: 2, name: 'Noir Woods', price: 75.00, categories: ['men', 'bestsellers'], tags: 'Woody - Masculine - All Day', rating: 4.0, reviews: 36, image: 'https://placehold.co/400x400' },
+                { id: 3, name: 'Ocean Breeze', price: 95.00, categories: ['unisex', 'new'], tags: 'Aquatic - Fresh - Daytime', rating: 5.0, reviews: 24, image: 'https://placehold.co/400x400' },
+                { id: 4, name: 'Vanilla Orchid', price: 120.00, categories: ['women'], tags: 'Sweet - Vanilla - Evening', rating: 4.5, reviews: 19, image: 'https://placehold.co/400x400' },
+                { id: 5, name: 'Heritage', price: 85.00, categories: ['men'], tags: 'Leather - Spicy - Formal', rating: 4.0, reviews: 29, image: 'https://placehold.co/400x400' },
+                { id: 6, name: 'Green Tea Zen', price: 65.00, categories: ['unisex'], tags: 'Fresh - Citrus - Daytime', rating: 3.5, reviews: 15, image: 'https://placehold.co/400x400' },
+                { id: 7, name: 'Jasmine Dreams', price: 110.00, categories: ['women', 'new'], tags: 'Floral - Romantic - Evening', rating: 5.0, reviews: 7, image: 'https://placehold.co/400x400' },
+                { id: 8, name: 'Nightfall', price: 78.00, categories: ['men'], tags: 'Musky - Mysterious - Night', rating: 3.5, reviews: 22, image: 'https://placehold.co/400x400' },
+            ];
+            
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const perfumeGrid = document.getElementById('perfume-grid');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartCountSpans = document.querySelectorAll('#cart-count, #mobile-cart-count');
+            const cartTotalSpan = document.getElementById('cart-total');
+            const cartSubtotalSpan = document.getElementById('cart-subtotal');
+            const cartSidebar = document.getElementById('cart-sidebar');
+            const userSidebar = document.getElementById('user-sidebar');
+            const backdrop = document.getElementById('backdrop');
+
+            const renderStars = (rating) => {
+                let stars = '';
+                const fullStars = Math.floor(rating);
+                const hasHalfStar = rating % 1 !== 0;
+                for (let i = 0; i < fullStars; i++) {
+                    stars += `<i class="fas fa-star"></i>`;
+                }
+                if (hasHalfStar) {
+                    stars += `<i class="fas fa-star-half-alt"></i>`;
+                }
+                for (let i = stars.length; i < 10; i += 2) {
+                    stars += `<i class="far fa-star"></i>`;
+                }
+                return stars;
+            };
+
+            const renderPerfumes = (category = 'all') => {
+                const filteredProducts = category === 'all' 
+                    ? products 
+                    : products.filter(p => p.categories.includes(category));
+                
+                if (!perfumeGrid) return;
+
+                perfumeGrid.innerHTML = filteredProducts.map(p => `
+                    <div class="perfume-card bg-white rounded-lg shadow-sm overflow-hidden" data-category="${p.categories.join(' ')}" data-price="${p.price}">
+                        <div class="relative">
+                            <div class="perfume-image h-64 w-full bg-gray-100 flex items-center justify-center p-4">
+                                <img src="${p.image}" alt="Elegant bottle of '${p.name}' perfume" class="h-full object-contain">
+                            </div>
+                            <div class="absolute top-3 right-3">
+                                <button class="wishlist-button p-2 bg-white rounded-full shadow-md text-gray-400 hover:text-red-500">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                            ${p.categories.includes('bestsellers') ? `<div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent text-white p-4">
+                                <span class="bg-red-500 text-white text-xs px-2 py-1 rounded">Bestseller</span>
+                            </div>` : ''}
+                            ${p.categories.includes('new') ? `<div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent text-white p-4">
+                                <span class="bg-violet-700 text-white text-xs px-2 py-1 rounded">New</span>
+                            </div>` : ''}
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-1">
+                                <h3 class="font-bold">${p.name}</h3>
+                                <div class="text-violet-700 font-bold">$${p.price.toFixed(2)}</div>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-3">${p.tags}</p>
+                            <div class="flex items-center mb-3">
+                                <div class="flex text-yellow-400">
+                                    ${renderStars(p.rating)}
+                                </div>
+                                <span class="text-gray-500 text-sm ml-2">(${p.reviews})</span>
+                            </div>
+                            <button class="add-to-cart w-full bg-violet-700 hover:bg-violet-800 text-white py-2 px-4 rounded-md text-sm transition duration-300" data-id="${p.id}">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            const updateCartUI = () => {
+                let subtotal = 0;
+                if (!cartItemsContainer) return;
+                
+                cartItemsContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    const emptyMessage = document.getElementById('empty-cart-message');
+                    if (emptyMessage) {
+                        emptyMessage.style.display = 'block';
+                    }
+                } else {
+                     const emptyMessage = document.getElementById('empty-cart-message');
+                    if (emptyMessage) {
+                        emptyMessage.style.display = 'none';
+                    }
+
+                    cart.forEach(item => {
+                        subtotal += item.price;
+                        const cartItemElement = document.createElement('div');
+                        cartItemElement.classList.add('flex', 'items-center', 'py-4', 'cart-item');
+                        cartItemElement.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded mr-4">
+                            <div class="flex-grow">
+                                <h4 class="font-bold">${item.name}</h4>
+                                <p class="text-gray-600 text-sm">$${item.price.toFixed(2)}</p>
+                            </div>
+                            <button class="remove-from-cart text-gray-400 hover:text-red-500" data-id="${item.id}">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        `;
+                        cartItemsContainer.appendChild(cartItemElement);
+                    });
+                }
+                
+                const total = subtotal; // Assuming free shipping
+                cartCountSpans.forEach(span => span.textContent = cart.length);
+                if (cartSubtotalSpan) cartSubtotalSpan.textContent = `$${subtotal.toFixed(2)}`;
+                if (cartTotalSpan) cartTotalSpan.textContent = `$${total.toFixed(2)}`;
+                const cartSummary = document.getElementById('cart-summary');
+                if (cartSummary) {
+                    if (cart.length > 0) {
+                        cartSummary.classList.remove('hidden');
+                    } else {
+                        cartSummary.classList.add('hidden');
+                    }
+                }
+                localStorage.setItem('cart', JSON.stringify(cart));
+            };
+
+            // Event Listeners
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const productId = parseInt(e.currentTarget.dataset.id);
+                    const product = products.find(p => p.id === productId);
+                    if (product) {
+                        cart.push(product);
+                        updateCartUI();
+                    }
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.remove-from-cart')) {
+                    const productId = parseInt(e.target.closest('.remove-from-cart').dataset.id);
+                    const index = cart.findIndex(item => item.id === productId);
+                    if (index > -1) {
+                        cart.splice(index, 1);
+                        updateCartUI();
+                    }
+                }
+            });
+
+            document.querySelectorAll('.filter-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    document.querySelectorAll('.filter-button').forEach(btn => btn.classList.remove('active', 'bg-violet-700', 'text-white'));
+                    document.querySelectorAll('.filter-button').forEach(btn => btn.classList.add('bg-white', 'hover:bg-gray-100'));
+                    e.currentTarget.classList.add('active', 'bg-violet-700', 'text-white');
+                    e.currentTarget.classList.remove('bg-white', 'hover:bg-gray-100');
+                    const category = e.currentTarget.dataset.category;
+                    renderPerfumes(category);
+                });
+            });
+
+            // Sidebar toggles
+            document.getElementById('cart-button')?.addEventListener('click', () => {
+                cartSidebar.classList.add('open');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.add('visible'), 10);
+            });
+            document.getElementById('mobile-cart-button')?.addEventListener('click', () => {
+                cartSidebar.classList.add('open');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.add('visible'), 10);
+            });
+            document.getElementById('user-button')?.addEventListener('click', () => {
+                userSidebar.classList.add('open');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.add('visible'), 10);
+            });
+            document.getElementById('mobile-user-button')?.addEventListener('click', () => {
+                userSidebar.classList.add('open');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.add('visible'), 10);
+            });
+            document.getElementById('close-cart')?.addEventListener('click', () => {
+                cartSidebar.classList.remove('open');
+                backdrop.classList.remove('visible');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            });
+            document.getElementById('close-user')?.addEventListener('click', () => {
+                userSidebar.classList.remove('open');
+                backdrop.classList.remove('visible');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            });
+            backdrop?.addEventListener('click', () => {
+                cartSidebar.classList.remove('open');
+                userSidebar.classList.remove('open');
+                backdrop.classList.remove('visible');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            });
+            document.getElementById('mobile-menu-button')?.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            
+            renderPerfumes();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
